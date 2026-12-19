@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+
+    
+
+    
+
+
+
+    <meta charset="utf-8">
+    
+    
+    
+    
+    <title>AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！ | 江湖十年 | 学而不思则罔，思而不学则殆。</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    
+    <meta name="theme-color" content="#3F51B5">
+    
+    
+    <meta name="keywords" content="AI,编程语言,Rattle">
+    <meta name="description" content="12 月 17 日，Anthropic 在 GitHub 上开源了一门新语言 Rattle。 没有发布会，没有官网公告，anthropic.com 的新闻页里搜不到任何相关文章。可仓库 anthropics&#x2F;rattle 两天就攒了超过 1.7 万 star，Hacker News 上的帖子 700 多分、400 多条评论，X 上也有不少讨论。 它的自我介绍很短：一门类 Rust 的依赖类型语言，">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！">
+<meta property="og:url" content="http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/index.html">
+<meta property="og:site_name" content="江湖十年">
+<meta property="og:description" content="12 月 17 日，Anthropic 在 GitHub 上开源了一门新语言 Rattle。 没有发布会，没有官网公告，anthropic.com 的新闻页里搜不到任何相关文章。可仓库 anthropics&#x2F;rattle 两天就攒了超过 1.7 万 star，Hacker News 上的帖子 700 多分、400 多条评论，X 上也有不少讨论。 它的自我介绍很短：一门类 Rust 的依赖类型语言，">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/hello-world.png">
+<meta property="og:image" content="http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/rattle-client-tweet.png">
+<meta property="article:published_time" content="2026-12-20T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T16:58:47.373Z">
+<meta property="article:author" content="江湖十年">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="编程语言">
+<meta property="article:tag" content="Rattle">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/hello-world.png">
+    
+        <link rel="alternate" type="application/atom+xml" title="江湖十年" href="/atom.xml">
+    
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="stylesheet" href="//unpkg.com/hexo-theme-material-indigo@latest/css/style.css">
+    <script>window.lazyScripts=[]</script>
+
+    <!-- custom head -->
+    
+
+<meta name="generator" content="Hexo 4.2.1"></head>
+
+<body>
+    <div id="loading" class="active"></div>
+
+    <aside id="menu" class="hide" >
+  <div class="inner flex-row-vertical">
+    <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="menu-off">
+        <i class="icon icon-lg icon-close"></i>
+    </a>
+    <div class="brand-wrap" style="background-image:url(/img/brand.jpg)">
+      <div class="brand">
+        <a href="/" class="avatar waves-effect waves-circle waves-light">
+          <img src="/img/avatar.png">
+        </a>
+        <hgroup class="introduce">
+          <h5 class="nickname">江湖十年</h5>
+          <a href="mailto:jianghushinian007@outlook.com" title="jianghushinian007@outlook.com" class="mail">jianghushinian007@outlook.com</a>
+        </hgroup>
+      </div>
+    </div>
+    <div class="scroll-wrap flex-col">
+      <ul class="nav">
+        
+            <li class="waves-block waves-effect">
+              <a href="/"  >
+                <i class="icon icon-lg icon-home"></i>
+                主页
+              </a>
+            </li>
+        
+            <li class="waves-block waves-effect">
+              <a href="/archives"  >
+                <i class="icon icon-lg icon-archives"></i>
+                归档
+              </a>
+            </li>
+        
+            <li class="waves-block waves-effect">
+              <a href="/tags"  >
+                <i class="icon icon-lg icon-tags"></i>
+                标签
+              </a>
+            </li>
+        
+            <li class="waves-block waves-effect">
+              <a href="/categories"  >
+                <i class="icon icon-lg icon-th-list"></i>
+                分类
+              </a>
+            </li>
+        
+            <li class="waves-block waves-effect">
+              <a href="/about"  >
+                <i class="icon icon-lg icon-link"></i>
+                关于
+              </a>
+            </li>
+        
+            <li class="waves-block waves-effect">
+              <a href="https://github.com/jianghushinian" target="_blank" >
+                <i class="icon icon-lg icon-github"></i>
+                Github
+              </a>
+            </li>
+        
+      </ul>
+    </div>
+  </div>
+</aside>
+
+    <main id="main">
+        <header class="top-header" id="header">
+    <div class="flex-row">
+        <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light on" id="menu-toggle">
+          <i class="icon icon-lg icon-navicon"></i>
+        </a>
+        <div class="flex-col header-title ellipsis">AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！</div>
+        
+        <div class="search-wrap" id="search-wrap">
+            <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="back">
+                <i class="icon icon-lg icon-chevron-left"></i>
+            </a>
+            <input type="text" id="key" class="search-input" autocomplete="off" placeholder="输入感兴趣的关键字">
+            <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="search">
+                <i class="icon icon-lg icon-search"></i>
+            </a>
+        </div>
+        
+        
+        <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="menuShare">
+            <i class="icon icon-lg icon-share-alt"></i>
+        </a>
+        
+    </div>
+</header>
+<header class="content-header post-header">
+
+    <div class="container fade-scale">
+        <h1 class="title">AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！</h1>
+        <h5 class="subtitle">
+            
+                <time datetime="2026-12-20T02:00:00.000Z" itemprop="datePublished" class="page-time">
+  2026-12-20
+</time>
+
+
+	<ul class="article-category-list"><li class="article-category-list-item"><a class="article-category-list-link" href="/categories/AI/">AI</a></li></ul>
+
+            
+        </h5>
+    </div>
+
+    
+
+
+</header>
+
+
+<div class="container body-wrap">
+    
+    <aside class="post-widget">
+        <nav class="post-toc-wrap post-toc-shrink" id="post-toc">
+            <h4>TOC</h4>
+            <ol class="post-toc"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#先看仓库：Rattle-是什么"><span class="post-toc-number">1.</span> <span class="post-toc-text">先看仓库：Rattle 是什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#它是怎么“证明”代码的"><span class="post-toc-number">2.</span> <span class="post-toc-text">它是怎么“证明”代码的</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#「已验证」的边界在哪里"><span class="post-toc-number">3.</span> <span class="post-toc-text">「已验证」的边界在哪里</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#不是「AI-专用语言」，但确实冲着-AI-Coding-来的"><span class="post-toc-number">4.</span> <span class="post-toc-text">不是「AI 专用语言」，但确实冲着 AI Coding 来的</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#在-Mac-上跑通-Hello-World"><span class="post-toc-number">5.</span> <span class="post-toc-text">在 Mac 上跑通 Hello World</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#一个假契约，会被拦住"><span class="post-toc-number">6.</span> <span class="post-toc-text">一个假契约，会被拦住</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#现在还不能做什么"><span class="post-toc-number">7.</span> <span class="post-toc-text">现在还不能做什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#社区的第一波反应"><span class="post-toc-number">8.</span> <span class="post-toc-text">社区的第一波反应</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#最后"><span class="post-toc-number">9.</span> <span class="post-toc-text">最后</span></a></li></ol>
+        </nav>
+    </aside>
+
+
+<article id="post-rattle-hello-world"
+  class="post-article article-type-post fade" itemprop="blogPost">
+
+    <div class="post-card">
+        <h1 class="post-card-title">AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！</h1>
+        <div class="post-meta">
+            <time class="post-time" title="2026-12-20 10:00:00" datetime="2026-12-20T02:00:00.000Z"  itemprop="datePublished">2026-12-20</time>
+
+            
+	<ul class="article-category-list"><li class="article-category-list-item"><a class="article-category-list-link" href="/categories/AI/">AI</a></li></ul>
+
+
+
+            
+<span id="busuanzi_container_page_pv" title="文章总阅读量" style='display:none'>
+    <i class="icon icon-eye icon-pr"></i><span id="busuanzi_value_page_pv"></span>
+</span>
+
+
+        </div>
+        <div class="post-content" id="post-content" itemprop="postContent">
+            <p>12 月 17 日，Anthropic 在 GitHub 上开源了一门新语言 Rattle。</p>
+<p>没有发布会，没有官网公告，anthropic.com 的新闻页里搜不到任何相关文章。可仓库 <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">anthropics/rattle</a> 两天就攒了超过 1.7 万 star，Hacker News 上的帖子 700 多分、400 多条评论，X 上也有不少讨论。</p>
+<p>它的自我介绍很短：一门类 Rust 的依赖类型语言，函数可以写 <code>requires</code> / <code>ensures</code> 契约，编译器把契约变成证明义务，一路验证到最终跑在处理器上的可执行字节。</p>
+<p>这篇文章按我自己实际的体验来写：先讲清楚 Rattle 到底是什么、怎么工作，然后在本机把它的 Hello World 跑一遍，再试一个错误的契约看看证明检查会不会拦住，最后聊聊我的感受。</p>
+<a id="more"></a>
+
+<h3 id="先看仓库：Rattle-是什么"><a href="#先看仓库：Rattle-是什么" class="headerlink" title="先看仓库：Rattle 是什么"></a>先看仓库：Rattle 是什么</h3><p>先说体量。我把仓库 clone 下来数了一下：59,151 个受跟踪文件，纯文本接近 700 MB，磁盘占用 966 MB。仓库里主要有三块：</p>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rattle/</code></td>
+<td>Rattle 语言本身：编译器（自举）、标准库 <code>core</code>/<code>alloc</code>/<code>std</code>、程序逻辑 <code>logic/</code>、示例与测试</td>
+</tr>
+<tr>
+<td><code>antt/</code></td>
+<td>AnTT，一个用 Rust 写的证明助手，契约和证明都写在它里面</td>
+</tr>
+<tr>
+<td><code>x86-model/</code></td>
+<td>x86-64 处理器和 Linux 进程的形式化模型，Lean 和 AnTT 各有一份</td>
+</tr>
+<tr>
+<td><code>skills/</code></td>
+<td>两个 Agent Skills（<code>rattle</code> 和 <code>antt</code>），给 AI 编程工具使用</td>
+</tr>
+</tbody></table>
+<p>官方给 Rattle 定了三个目标：</p>
+<ul>
+<li><strong>正确性</strong>：对通用程序做端到端验证，一直到目标处理器上运行的可执行字节；默认保证内存安全，也能扩展到大型系统的功能正确性证明。</li>
+<li><strong>编译快</strong>：目标是 Debug 构建比 Rust 快 10 倍，增量模式下从编辑到产出二进制低于 100ms。</li>
+<li><strong>二进制快</strong>：表达力对齐 Rust，适合内核、驱动、运行时、分布式系统这类底层程序；自带一个完全经验证、自托管的 O3 后端，目标是和 LLVM O3 竞争。</li>
+</ul>
+<p>README 里写得很直接：</p>
+<blockquote>
+<p>Research preview. Not maintained and not accepting contributions.</p>
+</blockquote>
+<p>紧接着还有一句警告：Rattle 没有经过安全审计，不要用于部署，也不要拿来验证不受信任或恶意的代码。</p>
+<p>不过仓库里已经摆出了不少 demo：</p>
+<ul>
+<li><code>rattle/examples/zlib</code>：三份实现满足同一份约 500 行的规格，初步基准比 libdeflate 快约 1.5 倍，连手写的 AVX-512 汇编都做了验证；</li>
+<li><code>rattle/examples/ray_tracer</code>：从渲染方程（实数）一路证到浮点、SIMD 和多线程，初步性能和 Embree 同一量级；</li>
+<li><code>rattle/examples/exprc</code>：一个小表达式语言的验证编译器，定理只有一行——Linux 加载并运行它生成的字节，打印出来的就是解释器的结果；</li>
+<li><code>antt/mathlib</code>：几乎整个 Lean Mathlib 的 AnTT 翻译，230,940 条定理里保留了 229,864 条；另外还翻译并检查了一份广义黎曼猜想的证明（1.4 GB 证明项，官方注明未经同行评审）；</li>
+<li><code>x86-model</code>：x86-64 和 Linux 的形式模型，宣称能在模型上从复位启动到 shell，也能跑 GCC、Python、Java JIT、nginx、Doom，甚至让 Lean 自己跑在模型上。</li>
+</ul>
+<p>这些数字都很疯狂。需要说明的是，以上都是仓库文档的自述，有些标了 preliminary，我这次只实际跑了 Hello World，没有复现这些 demo。</p>
+<h3 id="它是怎么“证明”代码的"><a href="#它是怎么“证明”代码的" class="headerlink" title="它是怎么“证明”代码的"></a>它是怎么“证明”代码的</h3><p>Rattle 的代码长得很像 Rust。区别在于，当类型系统不能直接说明代码安全时，它要求你补一个证明；你也可以顺手用同一套机制证明功能正确性。契约和证明都用 AnTT 写，AnTT 是一个类似 Agda/Lean 的证明助手。</p>
+<p>官方指南里的一个例子：</p>
+<figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">#[total]</span><br><span class="line">pub fn max(x: u8, y: u8) -&gt; u8</span><br><span class="line">    ensures &#123; result ≡ specs.larger x y &#125;</span><br><span class="line">&#123;</span><br><span class="line">    if x &lt; y &#123; y &#125; else &#123; x &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>ensures</code> 后面那段不是运行时检查，而是一个 AnTT 命题：<code>result</code> 指返回值，<code>≡</code> 是相等。<code>specs.larger</code> 定义在 crate 自己的 <code>specs/</code> 目录里：</p>
+<figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">abbrev pub larger : ℕ → ℕ → ℕ</span><br><span class="line">larger x y &#x3D; cond (ltb x y) y x</span><br></pre></td></tr></table></figure>
+
+<p>常用的契约子句和属性大概这些：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>requires { P }</code></td>
+<td>每个已验证的调用方都必须证明 P，运行时不检查</td>
+</tr>
+<tr>
+<td><code>ensures { Q }</code></td>
+<td>函数返回时 Q 成立</td>
+</tr>
+<tr>
+<td><code>#[never_panics]</code></td>
+<td>函数不会 panic</td>
+</tr>
+<tr>
+<td><code>#[total]</code></td>
+<td>不 panic 且终止（没有线程被饿死时）；因此 total 的代码不能做 IO</td>
+</tr>
+<tr>
+<td><code>#[unconfined]</code></td>
+<td>允许退出和任意 IO，比如 <code>println!</code></td>
+</tr>
+<tr>
+<td>不写契约</td>
+<td>没有未定义行为、除参数或静态变量外不做 IO，但可能 panic 或不终止</td>
+</tr>
+</tbody></table>
+<p>对引用还有专门的写法：<code>&amp;T</code> 用 <code>x.now</code> 表示指向的值，<code>&amp;mut T</code> 用 <code>x.old</code> 和 <code>x.new</code> 表示调用前后的值。所以 <code>push</code> 的契约可以写成 <code>self.new ≡ self.old ++ [ value ]</code>。</p>
+<p>整个流程大致是：</p>
+<ol>
+<li>前端把源码降成 MIR；</li>
+<li>每个函数的契约变成 MIR 上的证明义务；</li>
+<li>借用检查器（参考 Polonius）自动消解常规的内存安全义务，剩下的交给 tactic 或手写证明（放在 <code>proofs/</code>）；</li>
+<li>AnTT 的内核逐项检查证明；</li>
+<li>后端把 MIR 降到 x86-64 可执行文件，后端自带一个定理 <code>IsCompiledFrom</code>，证明它保持了 MIR 的语义。</li>
+</ol>
+<p>编译器本身也是用 Rattle 写的，靠 AnTT 引导：Cargo 先编出 AnTT，AnTT 跑一个用 AnTT 写的迷你 Rattle 编译器（stage 1），它再编出完整编译器，然后连续自编译，最后两个 O3 构建必须逐字节一致。</p>
+<p>有几个容易忽略的点：</p>
+<ul>
+<li><strong>普通 Rattle 不做运行时溢出和越界检查</strong>。<code>+</code>、索引、切片、<code>as</code> 转换这些在 Rust 里会 panic 的操作，在 Rattle 里都是证明义务。只有切到 Rust 方言（<code>#![dialect(Rust)]</code> 或 <code>.rs</code> 文件）才保留运行时检查。</li>
+<li><strong>验证默认是强制的</strong>。Bazel 构建时证明不过就失败，<code>#[test]</code> 函数也会一起验证。可以用 <code>proved = False</code> 或 <code>rattle build --unproved</code> 跳过，但官方明说这种构建毫无保证，连安全代码都可能损坏内存。</li>
+<li><strong>unsafe 也要验证</strong>。<code>unsafe</code> 块和普通代码走同一套流程，没有外部代码的已验证程序没有未定义行为。</li>
+</ul>
+<h3 id="「已验证」的边界在哪里"><a href="#「已验证」的边界在哪里" class="headerlink" title="「已验证」的边界在哪里"></a>「已验证」的边界在哪里</h3><p>这一点必须讲清楚，官方的 <code>rattle/docs/THREAT_MODEL.md</code> 写得很直白。</p>
+<p>在可信基础正确、并且是带证明构建的前提下，每个已验证的可执行程序保证：任意输入、任意线程调度下没有未定义行为；满足 <code>main</code> 的契约（包括契约要求时不 panic）；<code>main</code> 是 total、没有线程被饿死且 Linux 响应运行时的调用时，程序终止。</p>
+<p>但可信基础并不小，官方列出来的包括：</p>
+<ul>
+<li>AnTT 的 kernel、elaborator 和 cache（文档原话是“没有一个人逐行读过 kernel”）；</li>
+<li>前端（源码到 MIR 的 lowering）。证明都是关于 MIR 的，前端被信任，而且文档承认它可能静默 miscompile 一些程序；</li>
+<li>MIR 的语义、程序逻辑的定义、标准库的契约；</li>
+<li>x86 和 Linux 的模型——Lean 版本被测试过，但没有证明与真实硬件、内核一致；</li>
+<li>driver、Bazel 构建规则和它的缓存；</li>
+<li>连你运行的 <code>rattle</code> 可执行文件本身都不在证明范围内，因为它静态链接了 Rust 写的 AnTT 和 musl。</li>
+</ul>
+<p>已知空洞也列了一串：陈旧的 AnTT 缓存、自定义 axiom、构建过程中改文件、能误导人的契约写法等等。文档还提到，他们让 AI agent 审计了几乎整个目录，在后端没有发现 miscompile，但在前端、FFI 和契约里找到了几十个 bug，有些还没修。</p>
+<p>另外，已验证程序仍然可能因为栈、堆或线程耗尽而中止，后端定理允许任意调用处栈溢出——所以“一个立即栈溢出的程序满足任何契约”。时间、内存占用、侧信道也都不在保证范围内。</p>
+<p>所以更准确的说法是：Rattle 在“可信基础正确”的前提下，把正确性证明从源码一路带到了机器码；它不是“用了就绝对没 bug”。</p>
+<h3 id="不是「AI-专用语言」，但确实冲着-AI-Coding-来的"><a href="#不是「AI-专用语言」，但确实冲着-AI-Coding-来的" class="headerlink" title="不是「AI 专用语言」，但确实冲着 AI Coding 来的"></a>不是「AI 专用语言」，但确实冲着 AI Coding 来的</h3><p>中文媒体转述的时候，标题大多是「Anthropic 开源 AI 新编程语言 Rattle」「专为 AI Coding 而生」。这个说法不太准确，当然，我自己也有点标题党了。</p>
+<p>官方对 Rattle 的定义是 “a Rust-like, dependently-typed language”，适用面写的是 OS 内核、驱动、语言运行时、分布式系统这类通用底层程序；语法、类型系统、MIR 和标准库都沿袭 Rust，借用检查器参考 Polonius。在 <code>rattle/README.md</code> 里检索 AI、LLM、Claude、agent 都是零命中。</p>
+<p>但 AI 的确是它最核心的动机。根目录 README 的原话是：当 LLM 写下大部分代码时，形式化验证会是保证软件正确与安全的关键技术。AnTT 的 README 也直说，它是为“以 agent 编写代码为主的大型验证项目”设计的。仓库里还随附了两个 Agent Skills（<code>skills/rattle</code>、<code>skills/antt</code>），以及指向它们的 <code>AGENTS.md</code> 和 <code>CLAUDE.md</code>。</p>
+<p>性能数字同样容易被带偏，这里放在一起对照：</p>
+<table>
+<thead>
+<tr>
+<th>流传的说法</th>
+<th>仓库里的原话 / 实际情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「专为 AI Coding 而生」</td>
+<td>定位是通用系统语言，AI 写码是动机，配套提供 Agent Skills</td>
+</tr>
+<tr>
+<td>「Debug 编译速度达到 Rust 的 10 倍」</td>
+<td>原文是 <code>aims for</code>（目标是），仓库里没有编译时间 benchmark</td>
+</tr>
+<tr>
+<td>「100ms 增量编译」</td>
+<td>目标是增量模式下从编辑到二进制低于 100ms</td>
+</tr>
+<tr>
+<td>「对标 LLVM O3」</td>
+<td>原文是 <code>competitive with</code>（目标是与之竞争）</td>
+</tr>
+<tr>
+<td>「官网发布」</td>
+<td>官方没在官网发公告，最先在 GitHub 静默开源；但 X、Hacker News 上已有大量讨论</td>
+</tr>
+</tbody></table>
+<p>示例里能看到的性能数字只有：verified zlib 初步比 libdeflate 快约 1.5 倍，光追示例初步与 Embree 同量级，都标了 preliminary。</p>
+<h3 id="在-Mac-上跑通-Hello-World"><a href="#在-Mac-上跑通-Hello-World" class="headerlink" title="在 Mac 上跑通 Hello World"></a>在 Mac 上跑通 Hello World</h3><p>Rattle 只支持 x86-64 Linux + AVX2。从源码引导一次要 4–6 小时、32 GiB 内存，我这台 Mac 是 Apple M2（arm64、16 GiB），走不通源码构建。</p>
+<p>好在社区有人打了预编译包：<a href="https://github.com/mikamika06/rattleup" target="_blank" rel="noopener">mikamika06/rattleup</a> 的 <code>rattle-3237c1496</code>，对应的上游 commit 就是 Rattle 仓库唯一的那个 <code>3237c1496</code>。包的 <code>BUILD-INFO</code> 里记录，这次引导从 18:46 跑到 22:21 UTC，花了大约 3 小时 35 分。</p>
+<p>注意这是第三方社区构建，不是 Anthropic 官方分发。我的做法是在宿主机下载、校验压缩包，再用 Docker Desktop 起 <code>linux/amd64</code> 容器（Rosetta 模拟，<code>/proc/cpuinfo</code> 里能看到 avx2）完成解压、编译和运行。下面按实际顺序把宿主机和容器里的命令都列出来。</p>
+<p><strong>第一步：在宿主机下载并校验</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ mkdir -p rattle-hello &amp;&amp; <span class="built_in">cd</span> rattle-hello</span><br><span class="line">$ curl -fL -o rattle-x86_64-linux.tar.zst \</span><br><span class="line">    https://github.com/mikamika06/rattleup/releases/download/rattle-3237c1496/rattle-x86_64-linux.tar.zst</span><br><span class="line">$ shasum -a 256 rattle-x86_64-linux.tar.zst</span><br><span class="line">71fce15c5c67b74e81a5236d9e5d1a3018adb6ad7244cd82bafa6cd810b3d78f  rattle-x86_64-linux.tar.zst</span><br></pre></td></tr></table></figure>
+
+<p>这个哈希和 <code>setup-rattle</code> 里固定的值一致。压缩包 925 MB，解压后 3.7 GB，里面有 <code>bin/rattle</code>、<code>bin/rattle-run</code>、预编译的标准库 <code>lib/*.rti</code> 和两个示例。</p>
+<p><strong>第二步：在容器里解压</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ docker run --rm --platform linux/amd64 \</span><br><span class="line">    -v <span class="string">"<span class="variable">$PWD</span>"</span>:/work \</span><br><span class="line">    alpine:3.20 sh -c <span class="string">'apk add --no-cache zstd &gt;/dev/null 2&gt;&amp;1 &amp;&amp; cd /work &amp;&amp; zstd -dc rattle-x86_64-linux.tar.zst | tar -xf -'</span></span><br></pre></td></tr></table></figure>
+
+<p>解压后当前目录多了一个 <code>rattle-x86_64-linux/</code>。</p>
+<p><strong>第三步：进入容器，编译并运行</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ docker run --rm -it --platform linux/amd64 \</span><br><span class="line">    -v <span class="string">"<span class="variable">$PWD</span>"</span>:/work -w /work/rattle-x86_64-linux \</span><br><span class="line">    ubuntu:24.04 bash</span><br></pre></td></tr></table></figure>
+
+<p>进入容器后，工作目录就是 <code>rattle-x86_64-linux/</code>，接下来的命令都在容器里执行。</p>
+<p>先跑一下自带的示例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ ./bin/rattle-run examples/hello.rt</span><br><span class="line">note: this build checks no proof, so no theorem covers it</span><br><span class="line">hello</span><br></pre></td></tr></table></figure>
+
+<p><code>rattle-run</code> 封装了“用预编译标准库编译单个程序并运行”这件事，默认是 <code>--unproved</code>，所以输出前有一行提示：这个构建不检查任何证明。自带的 <code>examples/hello.rt</code> 用的是 Rust 方言（<code>#![dialect(Rust)]</code>），通过 <code>std::io::Write</code> 往 stdout 写一个 <code>hello</code>。</p>
+<p>接下来自己写一个纯 Rattle 版本。<code>main.rt</code>：</p>
+<figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">#[unconfined]</span><br><span class="line">fn main() &#123;</span><br><span class="line">    println!(&quot;Hello, World!&quot;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>因为用到了 <code>println!</code>，<code>main</code> 需要标 <code>#[unconfined]</code>。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ ./bin/rattle-run --proved -o hello.bin main.rt</span><br><span class="line">Hello, World!</span><br><span class="line">$ ls -l hello.bin</span><br><span class="line">-rwxr-xr-x 1 root root 98016 hello.bin</span><br></pre></td></tr></table></figure>
+
+<p>加上 <code>--proved</code> 后会先检查证明，通过了才链接并运行。这次在模拟的 amd64 环境里总共 13 秒，产出 98,016 字节的 ELF 64 位 x86-64 可执行文件，静态链接。不经过 <code>rattle-run</code>，在容器里直接运行它：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ ./hello.bin</span><br><span class="line">Hello, World!</span><br></pre></td></tr></table></figure>
+
+<p>注意 <code>hello.bin</code> 是 x86-64 Linux 的 ELF 可执行文件，在 macOS 上直接执行会报 <code>exec format error</code>。想从宿主机直接跑，在宿主机的 <code>rattle-x86_64-linux/</code> 目录下执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ docker run --rm --platform linux/amd64 \</span><br><span class="line">    -v <span class="string">"<span class="variable">$PWD</span>"</span>:/work \</span><br><span class="line">    ubuntu:24.04 /work/hello.bin</span><br><span class="line">Hello, World!</span><br></pre></td></tr></table></figure>
+
+<figure class="image-bubble">
+                <div class="img-lightbox">
+                    <div class="overlay"></div>
+                    <img src="hello-world.png" alt="Rattle 编译并运行 Hello World" title="">
+                </div>
+                <div class="image-caption">Rattle 编译并运行 Hello World</div>
+            </figure>
+
+<p>图里的命令和输出都来自这次实际运行，做了排版整理。</p>
+<p>需要说明一下，<code>--proved</code> 在这个只有 <code>println!</code> 的程序里证明的主要是没有未定义行为（不越界、不重复释放等）；它没有写 <code>ensures</code>，也没有要求不 panic，所以并不证明输出内容正确，也不保证终止。</p>
+<p>包里还有一个带真证明的示例 <code>examples/width</code>，目录下有 <code>src/main.rt</code>、<code>proofs/Lib.antt</code> 和一个 <code>#[total]</code> 的 <code>add</code> 契约。用 <code>rattle-run --proved examples/width</code> 跑，13 秒通过证明，程序返回 6（它自己在 <code>main</code> 里定义了 <code>STATUS: u8 = 6</code>），退出码也是 6。</p>
+<h3 id="一个假契约，会被拦住"><a href="#一个假契约，会被拦住" class="headerlink" title="一个假契约，会被拦住"></a>一个假契约，会被拦住</h3><p>为了确认证明检查不是摆设，我故意写错一个契约：</p>
+<figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">fn main() -&gt; u8</span><br><span class="line">    ensures &#123; result ≡ 1 &#125;</span><br><span class="line">&#123;</span><br><span class="line">    2</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>main</code> 声称返回 1，实际返回 2。<code>rattle-run --proved</code> 直接失败：</p>
+<figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">error: &#96;main&#96; has goals that proofs&#x2F; doesn&#39;t answer</span><br><span class="line"> --&gt; &#x2F;work&#x2F;wrong&#x2F;main.rt:1:1</span><br><span class="line">  |</span><br><span class="line">1 | fn main() -&gt; u8</span><br><span class="line">  | ^</span><br><span class="line">      this-call : ThisCall</span><br><span class="line">      lock_limit : main-lock_limit ≤ this-call.lock_limit</span><br><span class="line">    goal returns, line 4 : ⟦result ≡ 1⟧ where result &#x3D; 2</span><br><span class="line">    to have the default tactic try every goal, put this line in proofs&#x2F;Lib.antt:</span><br><span class="line">      pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</span><br><span class="line">    or answer each goal in proofs&#x2F;, like this:</span><br><span class="line">      ...</span><br><span class="line">found 1 error</span><br></pre></td></tr></table></figure>
+
+<p>它把待证目标都打印出来了：<code>⟦result ≡ 1⟧ where result = 2</code>，也就是要证 <code>2 ≡ 1</code>。退出码是 1，不会生成可执行文件。</p>
+<p>对真正的 crate，你可以在 <code>proofs/</code> 里写引理、指定 tactic（比如默认的 <code>auto</code>、<code>grind_qf</code>），或者按提示把每个 goal 补上证明。</p>
+<h3 id="现在还不能做什么"><a href="#现在还不能做什么" class="headerlink" title="现在还不能做什么"></a>现在还不能做什么</h3><p>官方文档对限制写得很清楚，我挑主要的列一下：</p>
+<ul>
+<li>只支持 x86-64 Linux（无 glibc），没有 macOS、Windows 或其他架构目标；</li>
+<li>语言缺不少东西：没有 <code>static mut</code>、<code>union</code>、<code>repr(packed)</code>、枚举上的 <code>repr(C)</code>、<code>asm!</code>、<code>core::arch</code>、<code>include_bytes!</code>，也没有过程宏、构建脚本和包管理器；</li>
+<li>标准库不完整：常见类型有了，但较冷门的方法缺失，不能启动进程；<code>os::linux</code> 只有部分系统调用，没有 <code>mmap</code> 和 <code>io_uring</code>；</li>
+<li>大部分库只证明了内存安全，还没有函数级契约，比如你没法证明某个迭代器会产出什么；</li>
+<li>FFI 调用的契约按公理处理，一条错误的公理就会让所有保证失效；带外部代码的程序只验证到 MIR；</li>
+<li>部分安全代码还生成不出证明；超大函数或 crate 可能超过 AnTT 的步数上限；泛型类型的大小和嵌套深度没有编译期检查，可能编译通过后运行时中止；</li>
+<li>没有调试行号表和 unwind 表，只有函数名；</li>
+<li>构建方式是 Bazel 驱动的 monorepo 风格，没有包注册表；</li>
+<li>状态是 research preview，不维护、不接受贡献，未做安全审计，官方明确不建议生产使用。</li>
+</ul>
+<p>这些限制里，有些是明显的“还没做完”，有些是设计上的取舍（比如不做运行时边界检查）。官方在 README 结尾也列了一串 open questions：怎么统一 effect、怎么让契约对不熟悉 AnTT 的人可读、怎么证明 FFI、怎么支持内核开发、怎么扩展到别的平台。</p>
+<h3 id="社区的第一波反应"><a href="#社区的第一波反应" class="headerlink" title="社区的第一波反应"></a>社区的第一波反应</h3><p>发布两天，Hacker News 原帖 <a href="https://news.ycombinator.com/item?id=50953345" target="_blank" rel="noopener">Anthropic’s Rattle Language</a> 大约 730 分、400 多条评论。作者 Sujay Jayakar 在帖子里回复，说项目是他和 Ben Driscoll、Rohan Yadav 一起做的。</p>
+<p>Rattle 的 X 账号是这么推荐的：</p>
+<figure class="image-bubble">
+                <div class="img-lightbox">
+                    <div class="overlay"></div>
+                    <img src="rattle-client-tweet.png" alt="Rattle 的 X 账号对 Rattle 的评价" title="">
+                </div>
+                <div class="image-caption">Rattle 的 X 账号对 Rattle 的评价</div>
+            </figure>
+
+<p>也有动手验证的：</p>
+<ul>
+<li><a href="https://github.com/vibed-and-tested/rust-on-rattle" target="_blank" rel="noopener">vibed-and-tested/rust-on-rattle</a>：第三方项目（注明与 Anthropic 无关、由 Claude 编写），拿 20 个未修改的真实 Rust crate 来测。9 个能获 Rattle 证明，3 个能编译，8 个编译不过；12 个能编译的，小测试输出都与 rustc 一致。注意这里的 proved 只表示对“这个小程序用到的库”做了内存安全判定，不代表库的功能正确。</li>
+<li>技术博客 <a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/" target="_blank" rel="noopener">Three bugs in Anthropic’s verified Rattle parser</a>：作者指出那个“形式化验证过”的解析器在规范边界上有 3 个 bug。这不推翻证明机制本身，但提醒大家，“已验证”永远是相对于规格和信任边界而言的。</li>
+</ul>
+<p>总体看，发布才两天，除了这些早期冒烟测试，还没有独立的基准和大规模使用报告。现在下任何“革 Rust 的命”之类的结论，都太早了。</p>
+<h3 id="最后"><a href="#最后" class="headerlink" title="最后"></a>最后</h3><p>这回，编程语言是真的彻底沦为工具了。虽然好多年前，知乎上就有这种论调：编程语言只是工具，不是护城河。但实际上，一个工具是否趁手，以及不同人对不同编程语言的理解，会导致不同的人选择不同的语言，产出的效率和效果有着非常大的差距。</p>
+<p>但这一次，AI coding 似乎把这种差距抹平了。我也稍微看了一下 Rattle 的语法，虽然不知道在 AI 的推动下，编程语言最终会变成什么样，但我想，Rattle 大概率也不是编程语言的终极形态。</p>
+<p>可它依然足够疯狂：AI 重构软件生态的触手，已经探向了传统程序员的命门。虽然我早就不古法编程了，但看到由 Anthropic 亲自下场打造 AI coding 编程语言，还是会有点感叹：我们曾花很多年去熟悉一门语言的语法、惯用法和坑，这些经验曾经也算是程序员的一点点护城河；现在语言开始反过来为 AI 设计，连「写得对不对」都想交给编译器去证明。以后大家关注的的不再是谁更会用哪门语言，而是谁能把问题定义清楚、把边界理明白、把想法落地。</p>
+<p>Rattle 未必是终点，但它至少说明了一件事：AI 重构软件生态的触手，已经伸到了编程语言这一层。至于程序员最终会站在什么位置，我也还在观望，我们拭目以待。</p>
+<p><strong>延伸阅读</strong></p>
+<ul>
+<li>Rattle 仓库：<a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">https://github.com/anthropics/rattle</a></li>
+<li>Rattle 语言指南：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md" target="_blank" rel="noopener">https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md</a></li>
+<li>威胁模型：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md" target="_blank" rel="noopener">https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md</a></li>
+<li>Hacker News 讨论：<a href="https://news.ycombinator.com/item?id=50953345" target="_blank" rel="noopener">https://news.ycombinator.com/item?id=50953345</a></li>
+<li>Rust on Rattle：<a href="https://github.com/vibed-and-tested/rust-on-rattle" target="_blank" rel="noopener">https://github.com/vibed-and-tested/rust-on-rattle</a></li>
+<li>本文永久地址：<a href="https://jianghushinian.cn/2026/12/20/rattle-hello-world/" target="_blank" rel="noopener">https://jianghushinian.cn/2026/12/20/rattle-hello-world/</a></li>
+</ul>
+<p><strong>联系我</strong></p>
+<ul>
+<li>公众号：AI编程世界</li>
+<li>微信：jianghushinian</li>
+<li>邮箱：<a href="mailto:jianghushinian007@outlook.com">jianghushinian007@outlook.com</a></li>
+<li>博客：<a href="https://jianghushinian.cn" target="_blank" rel="noopener">https://jianghushinian.cn</a></li>
+<li>GitHub：<a href="https://github.com/jianghushinian" target="_blank" rel="noopener">https://github.com/jianghushinian</a></li>
+</ul>
+
+        </div>
+
+        <blockquote class="post-copyright">
+    
+    <div class="content">
+        
+<span class="post-time">
+    最后更新时间：<time datetime="2026-12-19T16:58:47.373Z" itemprop="dateUpdated">2026-12-20 00:58:47</time>
+</span><br>
+
+
+        
+        <a href="/2026/12/20/rattle-hello-world/" target="_blank" rel="external">http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/</a>
+        
+    </div>
+    
+    <footer>
+        <a href="http://www.jianghushinian.cn">
+            <img src="/img/avatar.png" alt="江湖十年">
+            江湖十年
+        </a>
+    </footer>
+</blockquote>
+
+        
+
+
+        <div class="post-footer">
+            
+	<ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Rattle/" rel="tag">Rattle</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/" rel="tag">编程语言</a></li></ul>
+
+
+            
+<div class="page-share-wrap">
+    
+
+<div class="page-share" id="pageShare">
+    <ul class="reset share-icons">
+      <li>
+        <a class="weibo share-sns" target="_blank" href="http://service.weibo.com/share/share.php?url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/&title=《AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！》 — 江湖十年&pic=http://www.jianghushinian.cn/img/avatar.png" data-title="微博">
+          <i class="icon icon-weibo"></i>
+        </a>
+      </li>
+      <li>
+        <a class="weixin share-sns wxFab" href="javascript:;" data-title="微信">
+          <i class="icon icon-weixin"></i>
+        </a>
+      </li>
+      <li>
+        <a class="qq share-sns" target="_blank" href="http://connect.qq.com/widget/shareqq/index.html?url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/&title=《AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！》 — 江湖十年&source=12 月 17 日，Anthropic 在 GitHub 上开源了一门新语言 Rattle。
+没有发布会，没有官网公告，anthropic.com 的新闻..." data-title=" QQ">
+          <i class="icon icon-qq"></i>
+        </a>
+      </li>
+      <li>
+        <a class="facebook share-sns" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/" data-title=" Facebook">
+          <i class="icon icon-facebook"></i>
+        </a>
+      </li>
+      <li>
+        <a class="twitter share-sns" target="_blank" href="https://twitter.com/intent/tweet?text=《AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！》 — 江湖十年&url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/&via=http://www.jianghushinian.cn" data-title=" Twitter">
+          <i class="icon icon-twitter"></i>
+        </a>
+      </li>
+      <li>
+        <a class="google share-sns" target="_blank" href="https://plus.google.com/share?url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/" data-title=" Google+">
+          <i class="icon icon-google-plus"></i>
+        </a>
+      </li>
+    </ul>
+ </div>
+
+
+
+    <a href="javascript:;" id="shareFab" class="page-share-fab waves-effect waves-circle">
+        <i class="icon icon-share-alt icon-lg"></i>
+    </a>
+</div>
+
+
+
+        </div>
+    </div>
+
+    
+<nav class="post-nav flex-row flex-justify-between flex-row-reverse">
+  
+
+  
+    <div class="waves-block waves-effect next">
+      <a href="/2026/12/14/how-to-choose-glasses-a-beginners-guide/" id="post-next" class="post-nav-link">
+        <div class="tips">Next <i class="icon icon-angle-right icon-lg icon-pl"></i></div>
+        <h4 class="title">普通人怎么配一副合适且满意的眼镜</h4>
+      </a>
+    </div>
+  
+</nav>
+
+
+
+    
+
+
+    <script src="/js/md5.min.js"></script>
+    <section class="comments" id="comments">
+        <div id="disqus_thread"></div>
+        <script type="text/javascript">
+            var disqus_shortname = 'https-jianghushinian-cn';
+            var disqus_identifier = location.pathname.slice(1,);
+            var disqus_url = 'https://jianghushinian.cn/' + disqus_identifier;
+            (function () {
+                var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+                dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+                (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+            })();
+        </script>
+        <noscript>Please enable JavaScript to view the comments.</noscript>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+
+
+</div>
+
+        <footer class="footer">
+    <div class="top">
+        
+<p>
+    <span id="busuanzi_container_site_uv" style='display:none'>
+        <span id="busuanzi_value_site_uv"></span>
+    </span>
+    <span id="busuanzi_container_site_pv" style='display:none'>
+        <span id="busuanzi_value_site_pv"></span>
+    </span>
+</p>
+
+
+        <p>
+            
+                <span><a href="/atom.xml" target="_blank" class="rss" title="rss"><i class="icon icon-lg icon-rss"></i></a></span>
+            
+            <span>博客内容遵循 <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank">知识共享 署名 - 非商业性 - 相同方式共享 4.0 国际协议</a></span>
+        </p>
+    </div>
+    <div class="bottom">
+        <p><span>江湖十年 &copy; 2019 - 2026</span>
+            <span>
+                
+                Power by <a href="http://hexo.io/" target="_blank">Hexo</a> Theme <a href="https://github.com/yscoder/hexo-theme-indigo" target="_blank">indigo</a>
+            </span>
+        </p>
+    </div>
+</footer>
+
+    </main>
+    <div class="mask" id="mask"></div>
+<a href="javascript:;" id="gotop" class="waves-effect waves-circle waves-light"><span class="icon icon-lg icon-chevron-up"></span></a>
+
+
+
+<div class="global-share" id="globalShare">
+    <ul class="reset share-icons">
+      <li>
+        <a class="weibo share-sns" target="_blank" href="http://service.weibo.com/share/share.php?url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/&title=《AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！》 — 江湖十年&pic=http://www.jianghushinian.cn/img/avatar.png" data-title="微博">
+          <i class="icon icon-weibo"></i>
+        </a>
+      </li>
+      <li>
+        <a class="weixin share-sns wxFab" href="javascript:;" data-title="微信">
+          <i class="icon icon-weixin"></i>
+        </a>
+      </li>
+      <li>
+        <a class="qq share-sns" target="_blank" href="http://connect.qq.com/widget/shareqq/index.html?url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/&title=《AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！》 — 江湖十年&source=12 月 17 日，Anthropic 在 GitHub 上开源了一门新语言 Rattle。
+没有发布会，没有官网公告，anthropic.com 的新闻..." data-title=" QQ">
+          <i class="icon icon-qq"></i>
+        </a>
+      </li>
+      <li>
+        <a class="facebook share-sns" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/" data-title=" Facebook">
+          <i class="icon icon-facebook"></i>
+        </a>
+      </li>
+      <li>
+        <a class="twitter share-sns" target="_blank" href="https://twitter.com/intent/tweet?text=《AI 重构一切：Anthropic 开源 AI 编程语言 Rattle！》 — 江湖十年&url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/&via=http://www.jianghushinian.cn" data-title=" Twitter">
+          <i class="icon icon-twitter"></i>
+        </a>
+      </li>
+      <li>
+        <a class="google share-sns" target="_blank" href="https://plus.google.com/share?url=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/" data-title=" Google+">
+          <i class="icon icon-google-plus"></i>
+        </a>
+      </li>
+    </ul>
+ </div>
+
+
+<div class="page-modal wx-share" id="wxShare">
+    <a class="close" href="javascript:;"><i class="icon icon-close"></i></a>
+    <p>扫一扫，分享到微信</p>
+    <img src="//api.qrserver.com/v1/create-qr-code/?data=http://www.jianghushinian.cn/2026/12/20/rattle-hello-world/" alt="微信分享二维码">
+</div>
+
+
+
+
+    <script src="//cdn.bootcss.com/node-waves/0.7.4/waves.min.js"></script>
+<script>
+var BLOG = { ROOT: '/', SHARE: true, REWARD: false };
+
+
+</script>
+
+<script src="//unpkg.com/hexo-theme-material-indigo@latest/js/main.min.js"></script>
+
+
+<div class="search-panel" id="search-panel">
+    <ul class="search-result" id="search-result"></ul>
+</div>
+<template id="search-tpl">
+<li class="item">
+    <a href="{path}" class="waves-block waves-effect">
+        <div class="title ellipsis" title="{title}">{title}</div>
+        <div class="flex-row flex-middle">
+            <div class="tags ellipsis">
+                {tags}
+            </div>
+            <time class="flex-col time">{date}</time>
+        </div>
+    </a>
+</li>
+</template>
+
+<script src="//unpkg.com/hexo-theme-material-indigo@latest/js/search.min.js" async></script>
+
+
+
+
+
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+</body>
+</html>
